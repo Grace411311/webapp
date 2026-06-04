@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INTERNSHIP JOURNAL // K-MINIMAL OS</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="container">
+        <header>
+            <div>
+                <h1>Internship Journal</h1>
+                <p>ARCHIVING DAILY EXPERIENCE ✦ 2026</p>
+            </div>
+            <div class="system-status">
+                <div><span class="status-indicator"></span>CLOUD LINKED</div>
+                <div class="live-clock" id="liveClock">00:00:00</div>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-box highlight">
+                <div class="stat-label">TOTAL RECORDS</div>
+                <div class="stat-value" id="statTotal">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">THIS MONTH</div>
+                <div class="stat-value" id="statMonth">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">LAST COMPILATION</div>
+                <div class="stat-value" id="statLatest" style="font-size: 0.85rem; padding-top: 4px;">NONE</div>
+            </div>
+        </div>
+
+        <div class="avant-card">
+            <form id="logForm">
+                <div class="form-row">
+                    <div class="input-group date-group">
+                        <label for="date">DATE</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="input-group mood-group">
+                        <label for="feeling">MOOD</label>
+                        <select id="feeling" required>
+                            <option value="happy">😊 Happy</option>
+                            <option value="proud">✨ Proud</option>
+                            <option value="neutral">😐 Neutral</option>
+                            <option value="tired">😩 Tired</option>
+                            <option value="stressed">🤯 Stressed</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="topic">TASK OR TOPIC</label>
+                        <input type="text" id="topic" placeholder="สิ่งที่เรียนรู้หรือภารกิจวันนี้..."
+                            autocomplete="off" required>
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 25px;">
+                    <label for="details">EXECUTION DETAILS</label>
+                    <textarea id="details" placeholder="รายละเอียดการทำงาน ปัญหาที่พบ และวิธีแก้ไข..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit">SAVE RECORD ✨</button>
+            </form>
+        </div>
+
+        <div class="section-header">
+            <div class="section-title">JOURNAL ARCHIVE</div>
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" class="search-input" placeholder="ค้นหาบันทึก..."
+                    autocomplete="off">
+            </div>
+        </div>
+
+        <div class="filter-tabs" id="filterTabs">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="happy">😊 Happy</button>
+            <button class="filter-btn" data-filter="proud">✨ Proud</button>
+            <button class="filter-btn" data-filter="neutral">😐 Neutral</button>
+            <button class="filter-btn" data-filter="tired">😩 Tired</button>
+            <button class="filter-btn" data-filter="stressed">🤯 Stressed</button>
+        </div>
+
+        <div id="logFeed" class="log-feed">
+            <div class="status-text">CONNECTING DATABASE... ☕</div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
