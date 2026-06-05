@@ -55,18 +55,19 @@
                     <div class="input-group mood-group">
                         <label for="feeling">MOOD</label>
                         <select id="feeling" required>
-                            <option value="happy">😊 Happy</option>
-                            <option value="proud">✨ Proud</option>
-                            <option value="neutral">😐 Neutral</option>
-                            <option value="tired">😩 Tired</option>
-                            <option value="stressed">🤯 Stressed</option>
+                            <option value="happy">😊 ม่วน</option>
+                            <option value="proud">✨ ภูมิใจ๋</option>
+                            <option value="neutral">😐 บ่าดายๆ</option>
+                            <option value="hurtback">😖 เจ๊บหลัง</option>
+                            <option value="tired">😩 อิด</option>
+                            <option value="stressed">🤯 กึดนัก</option>
                         </select>
                     </div>
 
                     <div class="input-group">
                         <label for="topic">TASK OR TOPIC</label>
-                        <input type="text" id="topic" placeholder="สิ่งที่เรียนรู้หรือภารกิจวันนี้..."
-                            autocomplete="off" required>
+                        <input type="text" id="topic" placeholder="วันนี้ได้ยะอะหยังพ่อง..." autocomplete="off"
+                            required>
                     </div>
                 </div>
 
@@ -76,7 +77,7 @@
                         required></textarea>
                 </div>
 
-                <button type="submit" id="submitBtn" class="btn-submit">SAVE RECORD ✨</button>
+                <button type="submit" id="submitBtn" class="btn-submit">แล้วละ ✨</button>
             </form>
         </div>
 
@@ -90,11 +91,12 @@
 
         <div class="filter-tabs" id="filterTabs">
             <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="happy">😊 Happy</button>
-            <button class="filter-btn" data-filter="proud">✨ Proud</button>
-            <button class="filter-btn" data-filter="neutral">😐 Neutral</button>
-            <button class="filter-btn" data-filter="tired">😩 Tired</button>
-            <button class="filter-btn" data-filter="stressed">🤯 Stressed</button>
+            <button class="filter-btn" data-filter="happy">😊 ม่วน</button>
+            <button class="filter-btn" data-filter="proud">✨ ภูมิใจ๋</button>
+            <button class="filter-btn" data-filter="neutral">😐 บ่าดายๆ</button>
+            <button class="filter-btn" data-filter="hurtback">😖 เจ๊บหลัง</button>
+            <button class="filter-btn" data-filter="tired">😩 อิด</button>
+            <button class="filter-btn" data-filter="stressed">🤯 กึดนัก</button>
         </div>
 
         <div id="logFeed" class="log-feed">

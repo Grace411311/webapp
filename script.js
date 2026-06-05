@@ -1,4 +1,3 @@
-
 // เชื่อมต่อฐานข้อมูล Supabase
 const SUPABASE_URL = "https://lzgtgebvvperrtzrliuc.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6Z3RnZWJ2dnBlcnJ0enJsaXVjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNzgzNDUsImV4cCI6MjA5NTk1NDM0NX0.JvtTjCc2GSeMHEVuGTGssqfgn5nn168H_wkKEeh8Opw";
@@ -13,15 +12,18 @@ const filterBtns = document.querySelectorAll('.filter-btn');
 
 let globalLogsArray = [];
 let currentFilter = 'all'; // เก็บค่า Filter ปัจจุบัน
+let editingId = null; // ตัวแปรสำหรับเช็คสถานะว่ากำลัง "แก้ไข" บันทึกไหนอยู่
 
 const moodDisplayMap = {
     'happy': '😊 Happy',
     'proud': '✨ Proud',
     'neutral': '😐 Neutral',
+    'hurtback': '😖 Hurtback',
     'tired': '😩 Tired',
     'stressed': '🤯 Stressed'
 };
 
+// ฟังก์ชันนาฬิกา
 function startClock() {
     setInterval(() => {
         const now = new Date();
@@ -31,6 +33,7 @@ function startClock() {
 }
 startClock();
 
+// ฟังก์ชันเซ็ตวันที่ปัจจุบันเป็นค่าเริ่มต้น
 function setDefaultDate() {
     const dateInput = document.getElementById('date');
     const today = new Date();
@@ -41,6 +44,7 @@ function setDefaultDate() {
 }
 setDefaultDate();
 
+// ฟังก์ชันคำนวณสถิติด้านบน
 function calculateDashboardStats(logs) {
     document.getElementById('statTotal').textContent = logs.length;
 
@@ -60,12 +64,12 @@ function calculateDashboardStats(logs) {
     }
 }
 
-// ฟังก์ชันวาดการ์ดข้อมูล (อัปเดตให้โชว์ Badge ความรู้สึก)
+// ฟังก์ชันวาดการ์ดข้อมูลลงบนหน้าเว็บ
 function renderLogs(logsToShow) {
     logFeed.innerHTML = '';
 
     if (!logsToShow || logsToShow.length === 0) {
-        logFeed.innerHTML = '<div class="status-text">ไม่พบข้อมูลบันทึกที่ค้นหา</div>';
+        logFeed.innerHTML = '<div class="status-text">บ่ป๊ะข้อมูลที่ค้นผ่อ</div>';
         return;
     }
 
@@ -77,7 +81,6 @@ function renderLogs(logsToShow) {
             year: 'numeric'
         });
 
-        // ดึงค่าความรู้สึก ถ้าไม่มีให้ใช้ค่าเริ่มต้น
         const moodLabel = moodDisplayMap[log.feeling] || '📝 Recorded';
 
         const block = document.createElement('div');
@@ -92,7 +95,8 @@ function renderLogs(logsToShow) {
         <h3>${log.topic}</h3>
         <p>${log.details}</p>
     </div>
-    <div>
+    <div class="action-buttons">
+        <button class="btn-edit" onclick="editLog('${log.id}')">แก้ไข</button>
         <button class="btn-delete" onclick="deleteLog('${log.id}')">ลบออก</button>
     </div>
     `;
@@ -100,17 +104,14 @@ function renderLogs(logsToShow) {
     });
 }
 
-// ฟังก์ชันช่วยคัดกรองข้อมูลจากทั้ง Search และ Tabs
+// ฟังก์ชันประมวลผลการค้นหาและการกรองอารมณ์
 function applyFilters() {
     const keyword = searchInput.value.toLowerCase().trim();
 
     const filteredLogs = globalLogsArray.filter(log => {
-        // 1. เช็ค Text Search
         const topicMatch = log.topic.toLowerCase().includes(keyword);
         const detailsMatch = log.details.toLowerCase().includes(keyword);
         const matchesSearch = topicMatch || detailsMatch;
-
-        // 2. เช็ค Mood Filter
         const matchesMood = (currentFilter === 'all') || (log.feeling === currentFilter);
 
         return matchesSearch && matchesMood;
@@ -119,6 +120,7 @@ function applyFilters() {
     renderLogs(filteredLogs);
 }
 
+// ฟังก์ชันดึงข้อมูลทั้งหมดจาก Supabase
 async function fetchLogs() {
     try {
         let { data: logs, error } = await _supabase
@@ -130,7 +132,7 @@ async function fetchLogs() {
 
         globalLogsArray = logs || [];
         calculateDashboardStats(globalLogsArray);
-        applyFilters(); // เรียกใช้ฟังก์ชันคัดกรองตอนดึงข้อมูลเสร็จ
+        applyFilters();
 
     } catch (error) {
         console.error(error);
@@ -138,18 +140,36 @@ async function fetchLogs() {
     }
 }
 
-// Event สำหรับช่องค้นหา
+// 🌟 ฟังก์ชันดึงข้อมูลเดิมกลับไปที่ฟอร์มเพื่อเตรียมแก้ไข
+function editLog(id) {
+    // ใช้ == เพื่อแก้ปัญหาเรื่องประเภทข้อมูลที่อาจไม่ตรงกัน (String vs Number)
+    const logToEdit = globalLogsArray.find(log => log.id == id);
+    if (!logToEdit) {
+        console.error("เกิดข้อผิดพลาด: ไม่พบ ID นี้ในระบบ");
+        return;
+    }
+
+    // นำข้อมูลกลับไปเติมลงในช่องกรอก
+    document.getElementById('date').value = logToEdit.date;
+    document.getElementById('feeling').value = logToEdit.feeling || 'happy';
+    document.getElementById('topic').value = logToEdit.topic;
+    document.getElementById('details').value = logToEdit.details;
+
+    // เปลี่ยนสถานะเพื่อเข้าสู่โหมดแก้ไข
+    editingId = id;
+    submitBtn.textContent = 'แล้วละ 📝';
+    ะ
+    // เลื่อนหน้าจอขึ้นไปที่ฟอร์มอัตโนมัติ
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Event Listeners ต่างๆ
 searchInput.addEventListener('input', applyFilters);
 
-// Event สำหรับปุ่ม Tabs Filter
 filterBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
-        // ลบคลาส active จากทุกปุ่ม
         filterBtns.forEach(b => b.classList.remove('active'));
-        // ใส่คลาส active ให้ปุ่มที่โดนคลิก
         e.target.classList.add('active');
-
-        // อัปเดตค่า currentFilter และรันฟังก์ชันกรอง
         currentFilter = e.target.getAttribute('data-filter');
         applyFilters();
     });
@@ -162,24 +182,36 @@ logForm.addEventListener('submit', async function (e) {
     submitBtn.textContent = 'SAVING...';
 
     const dateVal = document.getElementById('date').value;
-    const feelingVal = document.getElementById('feeling').value; // รับค่าความรู้สึก
+    const feelingVal = document.getElementById('feeling').value;
     const topicVal = document.getElementById('topic').value;
     const detailsVal = document.getElementById('details').value;
 
     try {
-        // เพิ่มการส่งค่า feeling เข้าฐานข้อมูล
-        const { error } = await _supabase
-            .from('logs')
-            .insert([{ date: dateVal, feeling: feelingVal, topic: topicVal, details: detailsVal }]);
+        if (editingId) {
+            // โหมด: อัปเดตข้อมูลเก่า
+            const { error } = await _supabase
+                .from('logs')
+                .update({ date: dateVal, feeling: feelingVal, topic: topicVal, details: detailsVal })
+                .eq('id', editingId);
 
-        if (error) throw error;
+            if (error) throw error;
+            editingId = null; // รีเซ็ตตัวแปรกลับเป็นสถานะปกติ
+        } else {
+            // โหมด: สร้างข้อมูลใหม่
+            const { error } = await _supabase
+                .from('logs')
+                .insert([{ date: dateVal, feeling: feelingVal, topic: topicVal, details: detailsVal }]);
 
+            if (error) throw error;
+        }
+
+        // ล้างข้อมูลในฟอร์ม
         document.getElementById('topic').value = '';
         document.getElementById('details').value = '';
-        document.getElementById('feeling').value = 'happy'; // รีเซ็ตค่าเริ่มต้น
+        document.getElementById('feeling').value = 'happy';
         searchInput.value = '';
 
-        // รีเซ็ต Filter กลับไปที่ All
+        // รีเซ็ตปุ่ม Filter กลับไปที่ All
         currentFilter = 'all';
         filterBtns.forEach(b => b.classList.remove('active'));
         document.querySelector('[data-filter="all"]').classList.add('active');
@@ -188,15 +220,15 @@ logForm.addEventListener('submit', async function (e) {
         await fetchLogs();
 
     } catch (error) {
-        alert('บันทึกผิดพลาด: ' + error.message);
+        alert('เกิดข้อผิดพลาดในการบันทึก: ' + error.message);
     } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'SAVE RECORD ✨';
+        submitBtn.textContent = 'แล้วละ ✨';
     }
 });
 
 async function deleteLog(id) {
-    if (confirm('คุณต้องการลบบันทึกรายการนี้ใช่หรือไม่?')) {
+    if (confirm('จะลบอันนี้ก๊ะ?')) {
         try {
             const { error } = await _supabase
                 .from('logs')
@@ -206,9 +238,10 @@ async function deleteLog(id) {
             if (error) throw error;
             await fetchLogs();
         } catch (error) {
-            alert('ลบข้อมูลไม่สำเร็จ: ' + error.message);
+            alert('ลบข้อมูลบ่ได้: ' + error.message);
         }
     }
 }
 
+// โหลดข้อมูลครั้งแรกเมื่อเปิดหน้าเว็บ
 fetchLogs();

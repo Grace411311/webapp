@@ -401,4 +401,25 @@ textarea {
     .search-wrapper {
         width: 100%;
     }
+
+    /* ปุ่มแก้ไข และจัดกลุ่มปุ่ม */
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .btn-edit {
+        background: none;
+        border: none;
+        color: var(--accent-color);
+        font-size: 0.75rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition);
+        padding: 5px;
+    }
+
+    .btn-edit:hover {
+        color: var(--text-main);
+    }
 }
